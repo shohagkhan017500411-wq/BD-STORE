@@ -673,6 +673,67 @@ window.closeModal = function() {
     showLogin();
   }
 })();
+</script>  <!-- BD STORE Phone Approval -->
+<div id="bdPhoneApproval" style="
+  position:fixed; inset:0; background:#080d18;
+  z-index:99999; display:flex; align-items:center;
+  justify-content:center; padding:20px; color:white;
+  font-family:Arial,sans-serif;">
+  <div style="width:100%;max-width:360px;background:#172238;
+  padding:24px;border-radius:15px;text-align:center;">
+    <h2>BD STORE</h2>
+    <p>আপনার ফোন নম্বর দিন</p>
+
+    <input id="bdPhone" type="tel"
+      placeholder="01XXXXXXXXX"
+      style="width:100%;padding:14px;box-sizing:border-box;
+      border-radius:8px;border:0;margin-bottom:12px;">
+
+    <button onclick="bdSubmitPhone()"
+      style="width:100%;padding:14px;background:#e9b949;
+      border:0;border-radius:8px;font-weight:bold;">
+      Next
+    </button>
+
+    <p id="bdPhoneMessage"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const bdSupabase = window.supabase.createClient(
+  "https://mdkdgoytlfqumjfnqrgb.supabase.co",
+  "sb_publishable_UEkgKpDBAiDh6ojNFp_U2g_dMcVc-Wy"
+);
+
+async function bdSubmitPhone() {
+  const input = document.getElementById("bdPhone");
+  const message = document.getElementById("bdPhoneMessage");
+
+  let phone = input.value.trim();
+
+  if (/^01[3-9]\d{8}$/.test(phone)) {
+    phone = "+88" + phone;
+  }
+
+  if (!/^\+8801[3-9]\d{8}$/.test(phone)) {
+    message.textContent = "সঠিক বাংলাদেশি ফোন নম্বর দিন।";
+    return;
+  }
+
+  message.textContent = "জমা হচ্ছে...";
+
+  const { error } = await bdSupabase
+    .from("store_phone_approvals")
+    .insert([{ phone: phone }]);
+
+  if (error) {
+    message.textContent = "জমা হয়নি: " + error.message;
+    return;
+  }
+
+  message.textContent = "নম্বর জমা হয়েছে। অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।";
+}
 </script>
  </body>
 </body>
