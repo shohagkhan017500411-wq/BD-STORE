@@ -443,6 +443,237 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.error("Service Worker error:", error));
   });
 }
- </script>
+ </script> <!-- BD STORE PHONE OTP LOGIN -->
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script>
+const client = new Appwrite.Client()
+  .setEndpoint("https://sgp.cloud.appwrite.io/v1")
+  .setProject("bd-store");
+
+const account = new Appwrite.Account(client);
+const storage = new Appwrite.Storage(client);
+
+const BUCKET_ID = "bd-store-profiles";
+let currentUser = null;
+let otpUserId = null;
+let loginPhone = "";
+
+function showLogin() {
+  document.getElementById("modalContent").innerHTML = `
+    <h2>BD STORE Login</h2>
+    <p>আপনার ফোন নম্বর দিন</p>
+    <input class="field" id="phoneNumber"
+      type="tel" placeholder="01XXXXXXXXX">
+    <br><br>
+    <button class="primary" onclick="sendOTP()">Next</button>
+  `;
+  document.getElementById("modalBg").classList.add("show");
+}
+
+async function sendOTP() {
+  let phone = document.getElementById("phoneNumber").value.trim();
+
+  if (phone.startsWith("01")) phone = "+88" + phone;
+  if (phone.startsWith("880")) phone = "+" + phone;
+
+  if (!/^\+8801[3-9]\d{8}$/.test(phone)) {
+    notify("সঠিক বাংলাদেশি ফোন নম্বর দিন");
+    return;
+  }
+
+  try {
+    loginPhone = phone;
+
+    const token = await account.createPhoneToken({
+      userId: Appwrite.ID.unique(),
+      phone: phone
+    });
+
+    otpUserId = token.userId;
+
+    document.getElementById("modalContent").innerHTML = `
+      <h2>OTP Verification</h2>
+      <p>${phone} নম্বরে পাঠানো OTP দিন</p>
+      <input class="field" id="otpCode"
+        type="text" inputmode="numeric"
+        maxlength="6" placeholder="৬ সংখ্যার OTP">
+      <br><br>
+      <button class="primary" onclick="verifyOTP()">Verify</button>
+    `;
+  } catch (error) {
+    notify("OTP পাঠানো যায়নি: " + error.message);
+  }
+}
+
+async function verifyOTP() {
+  const otp = document.getElementById("otpCode").value.trim();
+
+  if (!/^\d{6}$/.test(otp)) {
+    notify("৬ সংখ্যার OTP দিন");
+    return;
+  }
+
+  try {
+    await account.createSession({
+      userId: otpUserId,
+      secret: otp
+    });
+
+    currentUser = await account.get();
+
+    if (currentUser.prefs?.profileComplete) {
+      closeModal();
+      showProfile();
+      notify("লগইন সফল হয়েছে");
+    } else {
+      showProfileSetup();
+    }
+  } catch (error) {
+    notify("OTP যাচাই হয়নি: " + error.message);
+  }
+}
+
+function showProfileSetup() {
+  document.getElementById("modalContent").innerHTML = `
+    <h2>আপনার প্রোফাইল তৈরি করুন</h2>
+    <p>আপনার নাম লিখুন</p>
+    <input class="field" id="userName"
+      placeholder="আপনার নাম">
+    <p>প্রোফাইল ছবি দিন</p>
+    <input class="field" id="userPhoto"
+      type="file" accept="image/jpeg,image/png,image/webp">
+    <br><br>
+    <button class="primary" onclick="saveProfile()">
+      Save Profile
+    </button>
+  `;
+}
+
+async function saveProfile() {
+  const name = document.getElementById("userName").value.trim();
+  const photo = document.getElementById("userPhoto").files[0];
+
+  if (!name) {
+    notify("আপনার নাম লিখুন");
+    return;
+  }
+
+  if (!photo) {
+    notify("প্রোফাইল ছবি নির্বাচন করুন");
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+    notify("JPG, PNG অথবা WEBP ছবি দিন");
+    return;
+  }
+
+  if (photo.size > 2 * 1024 * 1024) {
+    notify("ছবির সাইজ ২ MB-এর কম হতে হবে");
+    return;
+  }
+
+  try {
+    await account.updateName({ name });
+
+    const uploaded = await storage.createFile({
+      bucketId: BUCKET_ID,
+      fileId: Appwrite.ID.unique(),
+      file: photo,
+      permissions: [
+        Appwrite.Permission.read(
+          Appwrite.Role.user(currentUser.$id)
+        ),
+        Appwrite.Permission.delete(
+          Appwrite.Role.user(currentUser.$id)
+        )
+      ]
+    });
+
+    await account.updatePrefs({
+      prefs: {
+        profileFileId: uploaded.$id,
+        profileComplete: true
+      }
+    });
+
+    currentUser = await account.get();
+
+    closeModal();
+    showProfile();
+    notify("প্রোফাইল তৈরি হয়েছে");
+  } catch (error) {
+    notify("সমস্যা হয়েছে: " + error.message);
+  }
+}
+
+function showProfile() {
+  const panel = document.querySelector("#profile .panel");
+  if (!panel || !currentUser) return;
+
+  let identity = document.getElementById("profileIdentity");
+
+  if (!identity) {
+    identity = document.createElement("div");
+    identity.id = "profileIdentity";
+    identity.style.marginBottom = "12px";
+    panel.insertBefore(identity, document.getElementById("profileEmail"));
+  }
+
+  identity.innerHTML = "";
+
+  if (currentUser.prefs?.profileFileId) {
+    const img = document.createElement("img");
+    img.src = storage.getFileView({
+      bucketId: BUCKET_ID,
+      fileId: currentUser.prefs.profileFileId
+    });
+    img.alt = "Profile photo";
+    img.style.cssText =
+      "width:75px;height:75px;border-radius:50%;object-fit:cover";
+    identity.appendChild(img);
+  }
+
+  const name = document.createElement("h3");
+  name.textContent = currentUser.name || "BD STORE User";
+  identity.appendChild(name);
+
+  document.getElementById("profileEmail").textContent =
+    currentUser.phone || loginPhone;
+}
+
+// Login ছাড়া Store-এর পেজ খোলা যাবে না
+const oldNavigate = window.navigate;
+window.navigate = function(id, navButton, bottomButton) {
+  if (!currentUser) {
+    showLogin();
+    return;
+  }
+  oldNavigate(id, navButton, bottomButton);
+};
+
+// লগইন না থাকলে modal বন্ধ করা যাবে না
+const oldCloseModal = window.closeModal;
+window.closeModal = function() {
+  if (!currentUser) return;
+  oldCloseModal();
+};
+
+// আগের সেশন আছে কি না পরীক্ষা
+(async function checkLogin() {
+  try {
+    currentUser = await account.get();
+    if (currentUser.prefs?.profileComplete) {
+      showProfile();
+    } else {
+      showProfileSetup();
+    }
+  } catch (error) {
+    currentUser = null;
+    showLogin();
+  }
+})();
+</script>
+ </body>
 </body>
 </html>
