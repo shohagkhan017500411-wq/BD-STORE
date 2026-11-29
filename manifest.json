@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "/BD-STORE/",
   "name": "BD STORE",
   "short_name": "BD STORE",
   "description": "BD STORE - Apps and Games",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/BD-STORE/",
+  "scope": "/BD-STORE/",
   "display": "standalone",
   "orientation": "portrait",
   "lang": "bn",
@@ -13,7 +13,7 @@
   "theme_color": "#080d18",
   "icons": [
     {
-      "src": "/bd-store-icon.svg",
+      "src": "/BD-STORE/bd-store-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
