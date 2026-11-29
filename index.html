@@ -1,1 +1,434 @@
 
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>BD STORE - Apps & Games</title>
+<style>
+:root{
+ --green:#0b8f58;--green2:#d9f5e8;--bg:#f7f9f8;
+ --text:#202124;--muted:#68716d;--card:#fff;
+ --border:#e6eae8;--shadow:0 2px 12px #17251d0b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,"Noto Sans Bengali",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{height:66px;background:#fff;display:flex;align-items:center;
+ gap:14px;padding:0 5%;border-bottom:1px solid var(--border);
+ position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:800;color:var(--green);
+ letter-spacing:-1px;white-space:nowrap}
+.logo span{color:#333}
+.search{flex:1;max-width:620px;background:#f0f4f2;border-radius:28px;
+ display:flex;align-items:center;padding:0 17px}
+.search input{width:100%;border:0;background:transparent;
+ outline:none;padding:13px 8px}
+.header-actions{margin-left:auto;display:flex;gap:10px;align-items:center}
+.small-btn{border:0;background:#f0f4f2;border-radius:22px;
+ padding:10px 13px;color:#333}
+nav{background:white;display:flex;gap:28px;padding:0 5%;
+ border-bottom:1px solid var(--border);overflow:auto}
+nav button{border:0;background:none;padding:17px 3px;
+ white-space:nowrap;color:var(--muted);font-weight:600}
+nav button.active{color:var(--green);border-bottom:3px solid var(--green)}
+main{max-width:1250px;margin:auto;padding:25px 22px 90px}
+.hero{background:linear-gradient(110deg,#dff8ec,#effaf4);
+ border-radius:22px;padding:28px;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;margin-bottom:27px}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 9px}
+.hero p{color:#536b60;margin:0 0 18px}
+.primary{background:var(--green);color:white;border:0;
+ border-radius:25px;padding:11px 20px;font-weight:700}
+.hero-icon{font-size:85px}
+.section-head{display:flex;justify-content:space-between;
+ align-items:center;margin:27px 0 14px}
+.section-head h2{font-size:21px;margin:0}
+.link-btn{border:0;background:none;color:var(--green);font-weight:700}
+.chips{display:flex;gap:9px;overflow:auto;padding:3px 0 12px}
+.chip{border:1px solid var(--border);background:#fff;
+ padding:9px 16px;border-radius:22px;white-space:nowrap}
+.chip.active{background:var(--green2);color:var(--green);
+ border-color:#b8e8d0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.app-card{background:var(--card);border:1px solid var(--border);
+ border-radius:17px;padding:15px;box-shadow:var(--shadow);
+ min-width:0}
+.app-top{display:flex;gap:12px;align-items:center}
+.app-icon{width:55px;height:55px;border-radius:14px;
+ display:grid;place-items:center;font-size:29px;flex-shrink:0;
+ background:#e8f5ee}
+.app-name{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.app-dev{font-size:12px;color:var(--muted);margin-top:5px}
+.app-meta{font-size:12px;color:var(--muted);margin:14px 0}
+.app-actions{display:flex;gap:8px}
+.app-actions button{flex:1;border:0;border-radius:20px;
+ padding:9px 7px;font-size:12px;font-weight:700}
+.install{background:var(--green);color:white}
+.details{background:var(--green2);color:var(--green)}
+.empty{padding:35px;text-align:center;color:var(--muted)}
+.page{display:none}.page.active{display:block}
+.panel{background:white;border:1px solid var(--border);
+ border-radius:17px;padding:20px;margin:15px 0}
+.panel h3{margin-top:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{width:100%;padding:12px;border:1px solid var(--border);
+ border-radius:10px;background:white}
+textarea.field{min-height:90px}
+.full{grid-column:1/-1}
+.setting-row{display:flex;justify-content:space-between;
+ align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
+footer{padding:25px;text-align:center;color:var(--muted);
+ border-top:1px solid var(--border);font-size:13px}
+.bottom{display:none}
+.modal-bg{display:none;position:fixed;inset:0;background:#0008;
+ z-index:30;align-items:center;justify-content:center;padding:15px}
+.modal-bg.show{display:flex}
+.modal{background:white;width:min(500px,100%);max-height:85vh;
+ overflow:auto;border-radius:20px;padding:23px}
+.close{float:right;border:0;background:#eee;border-radius:50%;
+ width:32px;height:32px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+ background:#202124;color:white;padding:12px 20px;border-radius:25px;
+ display:none;z-index:50;max-width:90%;text-align:center}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ header{padding:0 12px;height:60px;gap:8px}
+ .logo{font-size:20px}.search{padding:0 10px}
+ .search input{padding:11px 3px;min-width:0}
+ .header-actions{gap:4px}.small-btn{padding:9px}
+ nav{padding:0 13px;gap:22px}
+ main{padding:17px 13px 85px}
+ .hero{padding:21px}.hero-icon{font-size:55px}
+ .grid{gap:9px}.app-card{padding:11px}
+ .app-icon{width:45px;height:45px;font-size:24px}
+ .app-top{gap:8px}.app-meta{font-size:11px}
+ .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;
+ background:white;border-top:1px solid var(--border);z-index:15;
+ justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+ .bottom button{border:0;background:none;color:var(--muted);
+ font-size:11px;display:grid;gap:4px;justify-items:center}
+ .bottom button.active{color:var(--green);font-weight:bold}
+ .bottom b{font-size:19px}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">BD <span>STORE</span></div>
+ <div class="search">
+  🔍 <input id="searchInput" placeholder="অ্যাপ বা গেম খুঁজুন..."
+   oninput="renderApps()">
+ </div>
+ <div class="header-actions">
+  <button class="small-btn" onclick="toggleLanguage()" id="langBtn">EN</button>
+  <button class="small-btn" onclick="navigate('profile')">👤</button>
+ </div>
+</header>
+
+<nav id="topNav">
+ <button class="active" onclick="navigate('home',this)" data-bn="হোম" data-en="Home">হোম</button>
+ <button onclick="navigate('games',this)" data-bn="গেমস" data-en="Games">গেমস</button>
+ <button onclick="navigate('apps',this)" data-bn="অ্যাপস" data-en="Apps">অ্যাপস</button>
+ <button onclick="navigate('offers',this)" data-bn="অফার" data-en="Offers">অফার</button>
+ <button onclick="navigate('categories',this)" data-bn="ক্যাটাগরি" data-en="Categories">ক্যাটাগরি</button>
+</nav>
+
+<main>
+<section class="page active" id="home">
+ <div class="hero">
+  <div>
+   <h1 data-bn="BD STORE-এ স্বাগতম" data-en="Welcome to BD STORE">BD STORE-এ স্বাগতম</h1>
+   <p data-bn="আপনার পছন্দের অ্যাপ ও গেম এক জায়গায়।"
+    data-en="Discover apps and games in one place.">আপনার পছন্দের অ্যাপ ও গেম এক জায়গায়।</p>
+   <button class="primary" onclick="navigate('apps')"
+    data-bn="অ্যাপ দেখুন" data-en="Explore Apps">অ্যাপ দেখুন</button>
+  </div>
+  <div class="hero-icon">📱</div>
+ </div>
+ <div class="section-head"><h2 data-bn="আপনার জন্য" data-en="Recommended for you">আপনার জন্য</h2>
+ <button class="link-btn" onclick="navigate('apps')">আরও →</button></div>
+ <div class="grid" id="homeGrid"></div>
+ <div class="section-head"><h2 data-bn="জনপ্রিয় গেমস" data-en="Popular Games">জনপ্রিয় গেমস</h2></div>
+ <div class="grid" id="gameGrid"></div>
+</section>
+
+<section class="page" id="games">
+ <div class="section-head"><h2 data-bn="গেমস" data-en="Games">গেমস</h2></div>
+ <div class="chips" id="gameChips"></div>
+ <div class="grid" id="gamesGrid"></div>
+</section>
+
+<section class="page" id="apps">
+ <div class="section-head"><h2 data-bn="সব অ্যাপ" data-en="All Apps">সব অ্যাপ</h2></div>
+ <div class="chips" id="appChips"></div>
+ <div class="grid" id="appsGrid"></div>
+</section>
+
+<section class="page" id="offers">
+ <div class="section-head"><h2 data-bn="বিশেষ অফার" data-en="Special Offers">বিশেষ অফার</h2></div>
+ <div class="panel">
+  <h3>🎉 BD STORE Offers</h3>
+  <p data-bn="এখানে বিশেষ অফার ও নির্বাচিত অ্যাপ দেখানো হবে।"
+   data-en="Special offers and featured apps will appear here.">
+   এখানে বিশেষ অফার ও নির্বাচিত অ্যাপ দেখানো হবে।</p>
+ </div>
+ <div class="grid" id="offersGrid"></div>
+</section>
+
+<section class="page" id="categories">
+ <div class="section-head"><h2 data-bn="ক্যাটাগরি" data-en="Categories">ক্যাটাগরি</h2></div>
+ <div class="grid" id="categoryGrid"></div>
+</section>
+
+<section class="page" id="profile">
+ <div class="section-head"><h2 data-bn="আপনার প্রোফাইল" data-en="Your Profile">আপনার প্রোফাইল</h2></div>
+ <div class="panel">
+  <h3>👤 <span data-bn="BD STORE ব্যবহারকারী" data-en="BD STORE User">BD STORE ব্যবহারকারী</span></h3>
+  <p id="profileEmail">Guest User</p>
+  <button class="primary" onclick="showLogin()" data-bn="লগইন / অ্যাকাউন্ট" data-en="Login / Account">লগইন / অ্যাকাউন্ট</button>
+ </div>
+ <div class="panel">
+  <h3 data-bn="আপনার লাইব্রেরি" data-en="Your Library">আপনার লাইব্রেরি</h3>
+  <button class="link-btn" onclick="showWishlist()">♡ Wishlist</button>
+  <button class="link-btn" onclick="showHistory()">↓ Download History</button>
+ </div>
+ <div class="panel">
+  <h3 data-bn="অ্যাকাউন্ট ও সেটিংস" data-en="Account & Settings">অ্যাকাউন্ট ও সেটিংস</h3>
+  <div class="setting-row">🔔 <span data-bn="নোটিফিকেশন" data-en="Notifications">নোটিফিকেশন</span><input type="checkbox" checked></div>
+  <div class="setting-row">🔄 <span data-bn="অটো আপডেট" data-en="Auto Update">অটো আপডেট</span><input type="checkbox"></div>
+  <div class="setting-row">🌙 <span data-bn="ডার্ক মোড" data-en="Dark Mode">ডার্ক মোড</span><input type="checkbox" onchange="darkMode(this.checked)"></div>
+  <div class="setting-row">🌐 <span data-bn="ভাষা" data-en="Language">ভাষা</span><button class="link-btn" onclick="toggleLanguage()">বাংলা / English</button></div>
+  <div class="setting-row">🔐 <span data-bn="নিরাপত্তা" data-en="Security">নিরাপত্তা</span><span>›</span></div>
+  <div class="setting-row">👨‍👩‍👧 <span data-bn="অভিভাবক নিয়ন্ত্রণ" data-en="Parental Controls">অভিভাবক নিয়ন্ত্রণ</span><span>›</span></div>
+  <div class="setting-row">❓ <span data-bn="সাহায্য ও মতামত" data-en="Help & Feedback">সাহায্য ও মতামত</span><span>›</span></div>
+  <div class="setting-row">🔏 <span data-bn="গোপনীয়তা নীতি" data-en="Privacy Policy">গোপনীয়তা নীতি</span><span>›</span></div>
+ </div>
+ <div class="panel">
+  <h3 data-bn="ডেভেলপার" data-en="Developer">ডেভেলপার</h3>
+  <p data-bn="আপনার অ্যাপ BD STORE-এ প্রকাশ করতে ডেভেলপার প্যানেল ব্যবহার করুন।"
+   data-en="Use the developer panel to submit your app to BD STORE.">
+   আপনার অ্যাপ BD STORE-এ প্রকাশ করতে ডেভেলপার প্যানেল ব্যবহার করুন।</p>
+  <button class="primary" onclick="navigate('developer')">Developer Dashboard →</button>
+ </div>
+</section>
+
+<section class="page" id="developer">
+ <div class="section-head"><h2>Developer Dashboard</h2></div>
+ <div class="panel">
+  <h3 data-bn="নতুন অ্যাপ জমা দিন" data-en="Submit a New App">নতুন অ্যাপ জমা দিন</h3>
+  <form onsubmit="submitApp(event)">
+   <div class="form-grid">
+    <input class="field" id="devName" required placeholder="App Name">
+    <input class="field" id="devCompany" required placeholder="Developer Name">
+    <input class="field" id="devCategory" required placeholder="Category">
+    <input class="field" id="devVersion" required placeholder="Version">
+    <input class="field full" id="devIcon" placeholder="App Icon URL (optional)">
+    <input class="field full" id="devLink" type="url" required placeholder="Official APK / App URL">
+    <textarea class="field full" id="devDesc" required placeholder="App Description"></textarea>
+   </div>
+   <p><small>Submitted apps require review before publication.</small></p>
+   <button class="primary">Submit App</button>
+  </form>
+ </div>
+ <div class="panel">
+  <h3>Developer Tools</h3>
+  <p>App Listing · Update App · Reviews Management · Download Statistics</p>
+  <p><small>These tools need a secure backend and developer account to work.</small></p>
+ </div>
+</section>
+
+<section class="page" id="wishlist">
+ <div class="section-head"><h2>♡ Wishlist</h2></div>
+ <div class="grid" id="wishlistGrid"></div>
+</section>
+<section class="page" id="history">
+ <div class="section-head"><h2>↓ Download History</h2></div>
+ <div id="historyList" class="panel"></div>
+</section>
+</main>
+
+<div class="bottom">
+ <button class="active" onclick="navigate('home',null,this)"><b>⌂</b>Home</button>
+ <button onclick="navigate('games',null,this)"><b>🎮</b>Games</button>
+ <button onclick="navigate('apps',null,this)"><b>▦</b>Apps</button>
+ <button onclick="navigate('offers',null,this)"><b>🏷</b>Offers</button>
+ <button onclick="navigate('profile',null,this)"><b>👤</b>Profile</button>
+</div>
+
+<footer>BD STORE © 2026 · Apps & Games Marketplace ·
+ <span data-bn="বাংলা ও ইংরেজি" data-en="Bangla & English">বাংলা ও ইংরেজি</span>
+</footer>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+ <div class="modal">
+  <button class="close" onclick="closeModal()">✕</button>
+  <div id="modalContent"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const apps=[
+ {id:1,name:"BD Notes",dev:"BD STORE",icon:"📝",type:"App",cat:"Productivity",rating:"4.8",size:"8 MB",desc:"Simple notes and personal organization app."},
+ {id:2,name:"BD Calculator",dev:"BD STORE",icon:"🧮",type:"App",cat:"Tools",rating:"4.6",size:"5 MB",desc:"A simple calculator application."},
+ {id:3,name:"Photo Editor",dev:"Creative Studio",icon:"🎨",type:"App",cat:"Photography",rating:"4.5",size:"25 MB",desc:"Photo editing app demo listing."},
+ {id:4,name:"Study Helper",dev:"Education Lab",icon:"📚",type:"App",cat:"Education",rating:"4.7",size:"15 MB",desc:"Study and learning companion."},
+ {id:5,name:"Music Player",dev:"BD STORE",icon:"🎵",type:"App",cat:"Entertainment",rating:"4.4",size:"12 MB",desc:"Music player demo listing."},
+ {id:6,name:"Puzzle World",dev:"Game Studio",icon:"🧩",type:"Game",cat:"Puzzle",rating:"4.8",size:"40 MB",desc:"A fun puzzle game demo listing."},
+ {id:7,name:"Racing Challenge",dev:"Game Studio",icon:"🏎️",type:"Game",cat:"Racing",rating:"4.6",size:"75 MB",desc:"Racing game demo listing."},
+ {id:8,name:"Brain Quiz",dev:"Learning Games",icon:"🧠",type:"Game",cat:"Puzzle",rating:"4.7",size:"30 MB",desc:"Quiz and brain game demo listing."}
+];
+let lang="bn",wishlist=JSON.parse(localStorage.getItem("bdWishlist")||"[]"),
+ history=JSON.parse(localStorage.getItem("bdHistory")||"[]"),
+ category="All";
+
+function tr(bn,en){return lang==="bn"?bn:en}
+function notify(msg){
+ const t=document.getElementById("toast");t.textContent=msg;
+ t.style.display="block";setTimeout(()=>t.style.display="none",2400)
+}
+function navigate(id,navButton,bottomButton){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById(id);if(page)page.classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(navButton)navButton.classList.add("active");
+ document.querySelectorAll(".bottom button").forEach(b=>b.classList.remove("active"));
+ if(bottomButton)bottomButton.classList.add("active");
+ window.scrollTo(0,0);
+ if(id==="wishlist")renderWishlist();
+ if(id==="history")renderHistory();
+}
+function card(a){
+ const saved=wishlist.includes(a.id);
+ return `<article class="app-card">
+  <div class="app-top">
+   <div class="app-icon">${a.icon}</div>
+   <div style="min-width:0"><div class="app-name">${escapeHTML(a.name)}</div>
+   <div class="app-dev">${escapeHTML(a.dev)}</div></div>
+  </div>
+  <div class="app-meta">⭐ ${a.rating} · ${a.size} · ${a.cat}</div>
+  <div class="app-actions">
+   <button class="install" onclick="downloadApp(${a.id})">${tr("ডাউনলোড","Download")}</button>
+   <button class="details" onclick="details(${a.id})">${tr("বিস্তারিত","Details")}</button>
+  </div>
+  <button class="link-btn" style="margin-top:10px" onclick="toggleWish(${a.id})">
+   ${saved?"♥":"♡"} ${tr("উইশলিস্ট","Wishlist")}
+  </button>
+ </article>`;
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderApps(){
+ const q=document.getElementById("searchInput").value.toLowerCase();
+ let list=apps.filter(a=>(a.name+" "+a.dev+" "+a.cat).toLowerCase().includes(q));
+ if(category!=="All")list=list.filter(a=>a.cat===category);
+ document.getElementById("homeGrid").innerHTML=list.filter(a=>a.type==="App").slice(0,4).map(card).join("");
+ document.getElementById("gameGrid").innerHTML=list.filter(a=>a.type==="Game").map(card).join("");
+ document.getElementById("appsGrid").innerHTML=list.filter(a=>a.type==="App").map(card).join("")||empty();
+ document.getElementById("gamesGrid").innerHTML=list.filter(a=>a.type==="Game").map(card).join("")||empty();
+ document.getElementById("offersGrid").innerHTML=list.slice(0,4).map(card).join("");
+}
+function empty(){return `<div class="empty">${tr("কোনো অ্যাপ পাওয়া যায়নি","No apps found")}</div>`}
+function details(id){
+ const a=apps.find(x=>x.id===id);if(!a)return;
+ document.getElementById("modalContent").innerHTML=`
+  <div class="app-icon" style="width:75px;height:75px;font-size:40px">${a.icon}</div>
+  <h2>${escapeHTML(a.name)}</h2><p>${escapeHTML(a.dev)}</p>
+  <p>⭐ ${a.rating} · ${a.size} · ${a.cat}</p>
+  <h3>${tr("বিবরণ","About this app")}</h3>
+  <p>${escapeHTML(a.desc)}</p>
+  <p><small>${tr("এই তালিকাটি ডেমো। প্রকৃত অ্যাপ ফাইল যুক্ত করা হয়নি।","This is a demo listing. No actual app file is attached.")}</small></p>
+  <button class="primary" onclick="downloadApp(${a.id})">${tr("ডাউনলোড","Download")}</button>
+  <button class="details" onclick="toggleWish(${a.id})">${tr("উইশলিস্টে রাখুন","Add to Wishlist")}</button>`;
+ openModal();
+}
+function downloadApp(id){
+ const a=apps.find(x=>x.id===id);if(!a)return;
+ if(!history.includes(id)){history.push(id);localStorage.setItem("bdHistory",JSON.stringify(history))}
+ notify(tr("এটি ডেমো অ্যাপ। প্রকৃত ডাউনলোড লিংক এখনো যোগ করা হয়নি।","Demo app: a real download link has not been added."));
+}
+function toggleWish(id){
+ wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];
+ localStorage.setItem("bdWishlist",JSON.stringify(wishlist));
+ renderApps();renderWishlist();notify(tr("উইশলিস্ট আপডেট হয়েছে","Wishlist updated"));
+}
+function renderWishlist(){
+ document.getElementById("wishlistGrid").innerHTML=apps.filter(a=>wishlist.includes(a.id)).map(card).join("")||empty();
+}
+function renderHistory(){
+ document.getElementById("historyList").innerHTML=apps.filter(a=>history.includes(a.id)).map(a=>`<p>${a.icon} ${escapeHTML(a.name)}</p>`).join("")||empty();
+}
+function showWishlist(){navigate("wishlist")}
+function showHistory(){navigate("history")}
+function openModal(){document.getElementById("modalBg").classList.add("show")}
+function closeModal(){document.getElementById("modalBg").classList.remove("show")}
+function showLogin(){
+ document.getElementById("modalContent").innerHTML=`
+ <h2>${tr("অ্যাকাউন্ট","Account")}</h2>
+ <p>${tr("আপনার ইমেইল লিখুন","Enter your email")}</p>
+ <input class="field" id="emailInput" type="email" placeholder="Email address">
+ <p><small>${tr("এটি শুধু ডেমো। আসল লগইনের জন্য Auth backend প্রয়োজন।","Demo only. Real login requires an authentication backend.")}</small></p>
+ <button class="primary" onclick="demoLogin()">Continue</button>`;
+ openModal();
+}
+function demoLogin(){
+ const e=document.getElementById("emailInput").value;
+ if(!e.includes("@")){notify("Enter a valid email");return}
+ document.getElementById("profileEmail").textContent=e;
+ closeModal();notify(tr("ডেমো প্রোফাইল আপডেট হয়েছে","Demo profile updated"));
+}
+function submitApp(e){
+ e.preventDefault();
+ notify(tr("অ্যাপ জমা দেওয়ার ডেমো সম্পন্ন। প্রকাশের জন্য সার্ভার ও অ্যাডমিন অনুমোদন প্রয়োজন।","Demo submission received. Server and admin approval are required for publishing."));
+ e.target.reset();
+}
+function toggleLanguage(){
+ lang=lang==="bn"?"en":"bn";
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-bn]").forEach(el=>{
+  el.textContent=el.dataset[lang];
+ });
+ document.getElementById("langBtn").textContent=lang==="bn"?"EN":"বাংলা";
+ document.getElementById("searchInput").placeholder=tr("অ্যাপ বা গেম খুঁজুন...","Search apps and games...");
+ renderApps();
+}
+function darkMode(on){
+ document.body.style.background=on?"#18201c":"var(--bg)";
+ document.body.style.color=on?"#f5f5f5":"var(--text)";
+ notify(on?"Dark background enabled":"Light background enabled");
+}
+function setupChips(){
+ const cats=["All","Productivity","Tools","Photography","Education","Entertainment","Puzzle","Racing"];
+ ["appChips","gameChips"].forEach(id=>{
+  document.getElementById(id).innerHTML=cats.map(c=>
+   `<button class="chip ${c==="All"?"active":""}" onclick="setCategory('${c}',this)">
+   ${c==="All"?tr("সব","All"):c}</button>`).join("");
+ });
+ const names=["Games","Apps","Education","Photography","Productivity","Tools","Entertainment","Business","Lifestyle","Racing","Puzzle"];
+ document.getElementById("categoryGrid").innerHTML=names.map(n=>
+  `<button class="app-card" onclick="categorySearch('${n}')">📁<h3>${n}</h3></button>`).join("");
+}
+function setCategory(c,el){
+ category=c;
+ document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+ el.classList.add("active");renderApps();
+}
+function categorySearch(c){
+ category=c==="Games"?"All":c==="Apps"?"All":c;
+ document.getElementById("searchInput").value="";
+ navigate(c==="Games"?"games":"apps");
+ renderApps();
+}
+setupChips();renderApps();
+</script>
+</body>
+</html>
