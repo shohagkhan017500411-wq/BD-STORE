@@ -450,7 +450,10 @@ const client = new Appwrite.Client()
   .setEndpoint("https://sgp.cloud.appwrite.io/v1")
   .setProject("bd-store");
 
-const account = new Appwrite.Account(client);
+const account = new Appwrite.Account(client); const bdSupabase = window.supabase.createClient(
+  "https://mdkdgoytlfqumjfnqrgb.supabase.co",
+  "sb_publishable_UEkgKpDBAiDh6ojNFp_U2g_dMcVc-Wy"
+);
 const storage = new Appwrite.Storage(client);
 
 const BUCKET_ID = "bd-store-profiles";
