@@ -562,7 +562,7 @@ async function checkBDApproval(phone, requestToken) {
 
   } catch (error) {
     status.textContent = "ত্রুটি: " + (error.message || error.details || "অজানা সমস্যা");
-  }
+  } return;
 
   setTimeout(() => checkBDApproval(phone, requestToken), 30000);
  }
