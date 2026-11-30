@@ -481,29 +481,86 @@ async function sendOTP() {
     return;
   }
 
+  const modal = document.getElementById("modalContent");
+
+  modal.innerHTML = `
+    <h2>BD STORE Approval</h2>
+    <p id="approvalStatus">অনুরোধ পাঠানো হচ্ছে...</p>
+  `;
+
   try {
-    loginPhone = phone;
+    const requestToken = crypto.randomUUID();
 
-    const token = await account.createPhoneToken({
-      userId: Appwrite.ID.unique(),
-      phone: phone
-    });
+    const { error } = await bdSupabase
+      .from("store_phone_approvals")
+      .insert({
+        phone: phone,
+        status: "pending",
+        request_token: requestToken
+      });
 
-    otpUserId = token.userId;
+    if (error) throw error;
 
-    document.getElementById("modalContent").innerHTML = `
-      <h2>OTP Verification</h2>
-      <p>${phone} নম্বরে পাঠানো OTP দিন</p>
-      <input class="field" id="otpCode"
-        type="text" inputmode="numeric"
-        maxlength="6" placeholder="৬ সংখ্যার OTP">
-      <br><br>
-      <button class="primary" onclick="verifyOTP()">Verify</button>
+    modal.innerHTML = `
+      <h2>অনুমোদনের অপেক্ষা</h2>
+      <p id="approvalStatus">অ্যাডমিনের অনুমোদনের অপেক্ষায়...</p>
     `;
+
+    checkBDApproval(phone, requestToken);
+
   } catch (error) {
-    notify("OTP পাঠানো যায়নি: " + error.message);
+    notify("অনুরোধ পাঠানো যায়নি: " + error.message);
+    showLogin();
   }
 }
+
+async function checkBDApproval(phone, requestToken) {
+  const status = document.getElementById("approvalStatus");
+  if (!status) return;
+
+  try {
+    const { data, error } = await bdSupabase.rpc(
+      "get_store_phone_approval_status",
+      { p_request_token: requestToken }
+    );
+
+    if (error) throw error;
+
+    if (data === "approved") {
+      status.textContent = "অনুমোদিত। OTP পাঠানো হচ্ছে...";
+
+      const token = await account.createPhoneToken({
+        userId: Appwrite.ID.unique(),
+        phone: phone
+      });
+
+      otpUserId = token.userId;
+      loginPhone = phone;
+
+      document.getElementById("modalContent").innerHTML = `
+        <h2>OTP Verification</h2>
+        <p>${phone} নম্বরে পাঠানো OTP দিন</p>
+        <input class="field" id="otpCode"
+          inputmode="numeric" maxlength="6">
+        <br><br>
+        <button class="primary" onclick="verifyOTP()">Verify</button>
+      `;
+      return;
+    }
+
+    if (data === "rejected") {
+      status.textContent = "আপনার অনুরোধ বাতিল করা হয়েছে।";
+      return;
+    }
+
+    status.textContent = "অ্যাডমিনের অনুমোদনের অপেক্ষায়...";
+
+  } catch (error) {
+    status.textContent = "স্ট্যাটাস পরীক্ষা করা যায়নি।";
+  }
+
+  setTimeout(() => checkBDApproval(phone, requestToken), 5000);
+ }
 
 async function verifyOTP() {
   const otp = document.getElementById("otpCode").value.trim();
