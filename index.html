@@ -443,6 +443,305 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.error("Service Worker error:", error));
   });
 } 
+ <!-- BD STORE EMAIL PASSWORD LOGIN -->
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script>
+const client = new Appwrite.Client()
+  .setEndpoint("https://sgp.cloud.appwrite.io/v1")
+  .setProject("bd-store");
+
+const account = new Appwrite.Account(client);
+const storage = new Appwrite.Storage(client);
+
+const BUCKET_ID = "bd-store-profiles";
+let currentUser = null;
+
+// LOGIN FORM
+function showLogin() {
+  if (currentUser) {
+    showProfile();
+    return;
+  }
+
+  document.getElementById("modalContent").innerHTML = `
+    <h2>BD STORE Login</h2>
+    <p>আপনার ইমেইল দিন</p>
+    <input class="field" id="loginEmail"
+      type="email" placeholder="Email address">
+    <p>পাসওয়ার্ড দিন</p>
+    <input class="field" id="loginPassword"
+      type="password" placeholder="Password">
+    <br><br>
+    <button class="primary" onclick="loginAccount()">
+      Login
+    </button>
+    <p>নতুন অ্যাকাউন্ট নেই?</p>
+    <button class="link-btn" onclick="showSignup()">
+      Create Account
+    </button>
+  `;
+
+  document.getElementById("modalBg").classList.add("show");
+}
+
+// SIGNUP FORM
+function showSignup() {
+  document.getElementById("modalContent").innerHTML = `
+    <h2>BD STORE Create Account</h2>
+    <p>আপনার নাম</p>
+    <input class="field" id="signupName"
+      placeholder="Your name">
+    <p>ইমেইল</p>
+    <input class="field" id="signupEmail"
+      type="email" placeholder="Email address">
+    <p>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</p>
+    <input class="field" id="signupPassword"
+      type="password" placeholder="Password">
+    <br><br>
+    <button class="primary" onclick="registerAccount()">
+      Create Account
+    </button>
+    <p>আগে থেকেই অ্যাকাউন্ট আছে?</p>
+    <button class="link-btn" onclick="showLogin()">
+      Login
+    </button>
+  `;
+
+  document.getElementById("modalBg").classList.add("show");
+}
+
+// CREATE ACCOUNT
+async function registerAccount() {
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+
+  if (!name || !email || !password) {
+    notify("সব তথ্য পূরণ করুন");
+    return;
+  }
+
+  if (password.length < 8) {
+    notify("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে");
+    return;
+  }
+
+  try {
+    await account.create({
+      userId: Appwrite.ID.unique(),
+      email: email,
+      password: password,
+      name: name
+    });
+
+    await account.createEmailPasswordSession({
+      email: email,
+      password: password
+    });
+
+    currentUser = await account.get();
+    showProfileSetup();
+
+    notify("অ্যাকাউন্ট তৈরি হয়েছে");
+
+  } catch (error) {
+    notify("অ্যাকাউন্ট তৈরি হয়নি: " + error.message);
+  }
+}
+
+// EMAIL LOGIN
+async function loginAccount() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    notify("ইমেইল ও পাসওয়ার্ড দিন");
+    return;
+  }
+
+  try {
+    await account.createEmailPasswordSession({
+      email: email,
+      password: password
+    });
+
+    currentUser = await account.get();
+
+    if (currentUser.prefs?.profileComplete) {
+      closeModal();
+      showProfile();
+      notify("লগইন সফল হয়েছে");
+    } else {
+      showProfileSetup();
+    }
+
+  } catch (error) {
+    notify("লগইন হয়নি: " + error.message);
+  }
+}
+
+// PROFILE SETUP
+function showProfileSetup() {
+  document.getElementById("modalContent").innerHTML = `
+    <h2>আপনার প্রোফাইল তৈরি করুন</h2>
+    <p>আপনার নাম</p>
+    <input class="field" id="userName"
+      value="${escapeHTML(currentUser.name || "")}"
+      placeholder="আপনার নাম">
+    <p>প্রোফাইল ছবি (ঐচ্ছিক)</p>
+    <input class="field" id="userPhoto"
+      type="file"
+      accept="image/jpeg,image/png,image/webp">
+    <br><br>
+    <button class="primary" onclick="saveProfile()">
+      Save Profile
+    </button>
+  `;
+}
+
+// SAVE PROFILE
+async function saveProfile() {
+  const name = document.getElementById("userName").value.trim();
+  const photo = document.getElementById("userPhoto").files[0];
+
+  if (!name) {
+    notify("আপনার নাম লিখুন");
+    return;
+  }
+
+  if (photo) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+      notify("JPG, PNG অথবা WEBP ছবি দিন");
+      return;
+    }
+
+    if (photo.size > 2 * 1024 * 1024) {
+      notify("ছবির সাইজ ২ MB-এর কম হতে হবে");
+      return;
+    }
+  }
+
+  try {
+    await account.updateName({ name });
+
+    const prefs = {
+      ...currentUser.prefs,
+      profileComplete: true
+    };
+
+    if (photo) {
+      const uploaded = await storage.createFile({
+        bucketId: BUCKET_ID,
+        fileId: Appwrite.ID.unique(),
+        file: photo,
+        permissions: [
+          Appwrite.Permission.read(
+            Appwrite.Role.user(currentUser.$id)
+          ),
+          Appwrite.Permission.delete(
+            Appwrite.Role.user(currentUser.$id)
+          )
+        ]
+      });
+
+      prefs.profileFileId = uploaded.$id;
+    }
+
+    await account.updatePrefs({ prefs });
+
+    currentUser = await account.get();
+
+    closeModal();
+    showProfile();
+    notify("প্রোফাইল তৈরি হয়েছে");
+
+  } catch (error) {
+    notify("সমস্যা হয়েছে: " + error.message);
+  }
+}
+
+// SHOW PROFILE
+function showProfile() {
+  const panel = document.querySelector("#profile .panel");
+  if (!panel || !currentUser) return;
+
+  let identity = document.getElementById("profileIdentity");
+
+  if (!identity) {
+    identity = document.createElement("div");
+    identity.id = "profileIdentity";
+    identity.style.marginBottom = "12px";
+
+    panel.insertBefore(
+      identity,
+      document.getElementById("profileEmail")
+    );
+  }
+
+  identity.innerHTML = "";
+
+  if (currentUser.prefs?.profileFileId) {
+    const img = document.createElement("img");
+
+    img.src = storage.getFileView({
+      bucketId: BUCKET_ID,
+      fileId: currentUser.prefs.profileFileId
+    });
+
+    img.alt = "Profile photo";
+    img.style.cssText =
+      "width:75px;height:75px;border-radius:50%;object-fit:cover";
+
+    identity.appendChild(img);
+  }
+
+  const name = document.createElement("h3");
+  name.textContent = currentUser.name || "BD STORE User";
+  identity.appendChild(name);
+
+  document.getElementById("profileEmail").textContent =
+    currentUser.email || "";
+}
+
+// REQUIRE LOGIN FOR NAVIGATION
+const oldNavigate = window.navigate;
+
+window.navigate = function(id, navButton, bottomButton) {
+  if (!currentUser) {
+    showLogin();
+    return;
+  }
+
+  oldNavigate(id, navButton, bottomButton);
+};
+
+// PREVENT CLOSING BEFORE PROFILE IS COMPLETE
+const oldCloseModal = window.closeModal;
+
+window.closeModal = function() {
+  if (!currentUser?.prefs?.profileComplete) return;
+  oldCloseModal();
+};
+
+// CHECK EXISTING SESSION
+(async function checkLogin() {
+  try {
+    currentUser = await account.get();
+
+    if (currentUser.prefs?.profileComplete) {
+      showProfile();
+    } else {
+      showProfileSetup();
+    }
+
+  } catch (error) {
+    currentUser = null;
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
  </script> <!-- BD STORE PHONE OTP LOGIN --> <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script>
