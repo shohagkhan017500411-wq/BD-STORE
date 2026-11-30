@@ -561,7 +561,7 @@ async function checkBDApproval(phone, requestToken) {
     status.textContent = "অ্যাডমিনের অনুমোদনের অপেক্ষায়...";
 
   } catch (error) {
-    status.textContent = "স্ট্যাটাস পরীক্ষা করা যায়নি।";
+    status.textContent = "ত্রুটি: " + (error.message || error.details || "অজানা সমস্যা");
   }
 
   setTimeout(() => checkBDApproval(phone, requestToken), 5000);
