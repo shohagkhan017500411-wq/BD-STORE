@@ -203,7 +203,11 @@ footer{padding:25px;text-align:center;color:var(--muted);
  </div>
  <div class="header-actions">
   <button class="small-btn" onclick="toggleLanguage()" id="langBtn">EN</button>
-   ৷  <button class="small-btn" onclick="alert('BD STORE Menu')">⋮</button>
+   <button class="small-btn" onclick="document.getElementById('downloadMenu').style.display=document.getElementById('downloadMenu').style.display==='block'?'none':'block'">⋮</button>
+
+<div id="downloadMenu" style="display:none;position:absolute;right:5px;top:55px;background:white;padding:12px 18px;z-index:99;box-shadow:0 2px 10px #999;border-radius:8px">
+  <button onclick="showHistory();document.getElementById('downloadMenu').style.display='none'">📥 Download</button>
+</div>
  </div>
 </header>
 
