@@ -545,7 +545,33 @@ const client = new Appwrite.Client()
 
 const account = new Appwrite.Account(client);
 const storage = new Appwrite.Storage(client);
+const storeTables = new Appwrite.TablesDB(client);
 
+async function loadAdminApps() {
+  try {
+    const result = await storeTables.listRows({
+      databaseId: "bd_store_database",
+      tableId: "store_apps"
+    });
+
+    const adminApps = result.rows.map(row => ({
+      id: row.$id,
+      name: row.app_name,
+      image_url: row.image_url,
+      app_link: row.app_link,
+      dev: "BD STORE",
+      type: "App",
+      cat: "Tools"
+    }));
+
+    apps.push(...adminApps);
+    renderApps();
+  } catch (error) {
+    console.error("App loading error:", error);
+  }
+}
+
+loadAdminApps();
 const BUCKET_ID = "bd-store-profiles";
 let currentUser = null;
 let isRegistering = false;
