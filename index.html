@@ -580,15 +580,28 @@ function showSignup() {
 async function registerAccount() {
   const name = document.getElementById("signupName").value.trim();
   const email = document.getElementById("signupEmail").value.trim();
+  const phone = document.getElementById("signupPhone")?.value.trim() || "";
   const password = document.getElementById("signupPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword")?.value || "";
+  const agreeTerms = document.getElementById("agreeTerms")?.checked || false;
 
-  if (!name || !email || !password) {
-    notify("সব তথ্য পূরণ করুন");
+  if (!name || !email || !password || !confirmPassword) {
+    notify("সব প্রয়োজনীয় তথ্য পূরণ করুন");
     return;
   }
 
   if (password.length < 8) {
     notify("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    notify("দুটি পাসওয়ার্ড মিলছে না");
+    return;
+  }
+
+  if (!agreeTerms) {
+    notify("Terms & Conditions-এ সম্মতি দিন");
     return;
   }
 
@@ -606,14 +619,19 @@ async function registerAccount() {
     });
 
     currentUser = await account.get();
-    showProfileSetup();
 
+    await account.updatePrefs({
+      prefs: { ...currentUser.prefs, phoneNumber: phone }
+    });
+
+    currentUser = await account.get();
+    showProfileSetup();
     notify("অ্যাকাউন্ট তৈরি হয়েছে");
 
   } catch (error) {
     notify("অ্যাকাউন্ট তৈরি হয়নি: " + error.message);
   }
-}
+                                     }
 
 // EMAIL LOGIN
 async function loginAccount() {
