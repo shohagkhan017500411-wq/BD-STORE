@@ -570,7 +570,7 @@ app_link: row.data?.app_link || row.app_link,
       cat: "Tools"
     }));
 
-    apps.push(...adminApps);
+    apps.unshift(...adminApps);
     renderApps();
   } catch (error) {
     console.error("App loading error:", error);
