@@ -555,28 +555,47 @@ const storeTables = new Appwrite.TablesDB(client);
 
 async function loadAdminApps() {
   try {
-    const result = await storeTables.listRows({
-      databaseId: "bd_store_database",
-      tableId: "store_apps"
-    });
+    const response = await fetch(
+      "https://sgp.cloud.appwrite.io/v1/tablesdb/bd_store_database/tables/store_apps/rows",
+      {
+        method: "GET",
+        headers: {
+          "X-Appwrite-Project": "bd-store"
+        }
+      }
+    );
 
-    const adminApps = result.rows.map(row => ({
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "App loading failed");
+    }
+
+    const adminApps = (result.rows || []).map(row => ({
       id: row.$id,
-      name: row.data?.app_name || row.app_name,
-image_url: row.data?.image_url || row.image_url,
-app_link: row.data?.app_link || row.app_link,
+      name: row.app_name || row.data?.app_name || "Unnamed App",
+      image_url: row.image_url || row.data?.image_url || "",
+      app_link: row.app_link || row.data?.app_link || "",
       dev: "BD STORE",
       type: "App",
       cat: "Tools"
     }));
 
-    apps.unshift(...adminApps);
+    apps.unshift(
+      ...adminApps.filter(
+        item => !apps.some(existing => existing.id === item.id)
+      )
+    );
+
     renderApps();
+
   } catch (error) {
     console.error("App loading error:", error);
+    notify("অ্যাপ লোড হয়নি: " + error.message);
   }
 }
 
+loadAdminApps();
 loadAdminApps();
 const BUCKET_ID = "bd-store-profiles";
 let currentUser = null;
