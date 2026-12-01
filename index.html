@@ -562,9 +562,9 @@ async function loadAdminApps() {
 
     const adminApps = result.rows.map(row => ({
       id: row.$id,
-      name: row.app_name,
-      image_url: row.image_url,
-      app_link: row.app_link,
+      name: row.data?.app_name || row.app_name,
+image_url: row.data?.image_url || row.image_url,
+app_link: row.data?.app_link || row.app_link,
       dev: "BD STORE",
       type: "App",
       cat: "Tools"
