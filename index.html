@@ -540,7 +540,7 @@ const storage = new Appwrite.Storage(client);
 
 const BUCKET_ID = "bd-store-profiles";
 let currentUser = null;
-
+let isRegistering = false;
 // LOGIN FORM
 function showLogin() {
   if (currentUser) {
