@@ -747,27 +747,25 @@ function showProfile() {
     currentUser.email || "";
 }
 
-// REQUIRE LOGIN FOR NAVIGATION
+// REQUIRE LOGIN ONLY WHEN PROFILE IS OPENED
 const oldNavigate = window.navigate;
 
 window.navigate = function(id, navButton, bottomButton) {
-  if (!currentUser) {
-    showLogin();
+  if (id === "profile") {
+    if (!currentUser) {
+      showLogin();
+      return;
+    }
+
+    oldNavigate(id, navButton, bottomButton);
+    showProfile();
     return;
   }
 
   oldNavigate(id, navButton, bottomButton);
 };
 
-// PREVENT CLOSING BEFORE PROFILE IS COMPLETE
-const oldCloseModal = window.closeModal;
-
-window.closeModal = function() {
-  if (!currentUser?.prefs?.profileComplete) return;
-  oldCloseModal();
-};
-
-// CHECK EXISTING SESSION
+// CHECK EXISTING APPWRITE SESSION
 (async function checkLogin() {
   try {
     currentUser = await account.get();
@@ -777,10 +775,9 @@ window.closeModal = function() {
     } else {
       showProfileSetup();
     }
-
   } catch (error) {
     currentUser = null;
-    showLogin();
+    // Login will appear only when Profile is tapped.
   }
 })();
 </script>
