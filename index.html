@@ -400,24 +400,29 @@ function navigate(id,navButton,bottomButton){
  if(id==="wishlist")renderWishlist();
  if(id==="history")renderHistory();
 }
-function card(a){
- const saved=wishlist.includes(a.id);
- return `<article class="app-card">
-  <div class="app-top">
-   <div class="app-icon">${a.icon}</div>
-   <div style="min-width:0"><div class="app-name">${escapeHTML(a.name)}</div>
-   <div class="app-dev">${escapeHTML(a.dev)}</div></div>
-  </div>
-  <div class="app-meta">⭐ ${a.rating} · ${a.size} · ${a.cat}</div>
-  <div class="app-actions">
-   <button class="install" onclick="downloadApp(${a.id})">${tr("ডাউনলোড","Download")}</button>
-   <button class="details" onclick="details(${a.id})">${tr("বিস্তারিত","Details")}</button>
-  </div>
-  <button class="link-btn" style="margin-top:10px" onclick="toggleWish(${a.id})">
-   ${saved?"♥":"♡"} ${tr("উইশলিস্ট","Wishlist")}
-  </button>
- </article>`;
-}
+function card(a) {
+  return `
+    <article class="app-card">
+      <div class="app-top">
+        <img
+          src="${a.image_url || ''}"
+          alt="${escapeHTML(a.name)}"
+          class="app-icon"
+          style="width:100px;height:100px;object-fit:cover;border-radius:14px"
+        >
+      </div>
+
+      <div class="app-name">
+        ${escapeHTML(a.name)}
+      </div>
+
+      <button class="install"
+        onclick="downloadApp(${a.id})">
+        ডাউনলোড করুন
+      </button>
+    </article>
+  `;
+ }
 function escapeHTML(s){
  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
