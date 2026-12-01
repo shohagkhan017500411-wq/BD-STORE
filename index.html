@@ -144,30 +144,45 @@ footer{padding:25px;text-align:center;color:var(--muted);
 
 <main>
 <section class="page active" id="home">
+<section class="page active" id="home">
  <div class="hero">
   <div>
-   <h1 data-bn="BD STORE-এ স্বাগতম" data-en="Welcome to BD STORE">BD STORE-এ স্বাগতম</h1>
+   <h1 data-bn="BD STORE-এ স্বাগতম"
+       data-en="Welcome to BD STORE">BD STORE-এ স্বাগতম</h1>
+
    <p data-bn="আপনার পছন্দের অ্যাপ ও গেম এক জায়গায়।"
-    <div class="ad-banner">
-  <span>ADVERTISEMENT</span>
-  <strong data-bn="এখানে বিজ্ঞাপন দেখানো হবে"
-          data-en="Advertisement will appear here">
-    এখানে বিজ্ঞাপন দেখানো হবে
-  </strong>
-  <small>BD STORE</small>
+      data-en="Discover apps and games in one place.">
+      আপনার পছন্দের অ্যাপ ও গেম এক জায়গায়।
+   </p>
+
+   <div class="ad-banner">
+    <span>ADVERTISEMENT</span>
+    <strong data-bn="এখানে বিজ্ঞাপন দেখানো হবে"
+            data-en="Advertisement will appear here">
+      এখানে বিজ্ঞাপন দেখানো হবে
+    </strong>
+    <small>BD STORE</small>
+   </div>
   </div>
-  </div>
+
   <div class="hero-icon">📱</div>
  </div>
- <div class="ad-banner">
-  <span>ADVERTISEMENT</span>
-  <strong data-bn="এখানে বিজ্ঞাপন দেখানো হবে"
-          data-en="Advertisement will appear here">
-    এখানে বিজ্ঞাপন দেখানো হবে
-  </strong>
-  <small>BD STORE</small>
+
+ <div class="section-head">
+  <h2 data-bn="আপনার জন্য"
+      data-en="Recommended for you">আপনার জন্য</h2>
+  <button class="link-btn" onclick="navigate('apps')">আরও →</button>
  </div>
+
  <div class="grid" id="homeGrid"></div>
+
+ <div class="section-head">
+  <h2 data-bn="জনপ্রিয় গেমস"
+      data-en="Popular Games">জনপ্রিয় গেমস</h2>
+ </div>
+
+ <div class="grid" id="gameGrid"></div>
+</section>
  <div class="section-head"><h2 data-bn="জনপ্রিয় গেমস" data-en="Popular Games">জনপ্রিয় গেমস</h2></div>
  <div class="grid" id="gameGrid"></div>
 </section>
