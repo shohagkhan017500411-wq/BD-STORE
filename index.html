@@ -450,11 +450,17 @@ function details(id){
   <button class="details" onclick="toggleWish(${a.id})">${tr("উইশলিস্টে রাখুন","Add to Wishlist")}</button>`;
  openModal();
 }
-function downloadApp(id){
- const a=apps.find(x=>x.id===id);if(!a)return;
- if(!history.includes(id)){history.push(id);localStorage.setItem("bdHistory",JSON.stringify(history))}
- notify(tr("এটি ডেমো অ্যাপ। প্রকৃত ডাউনলোড লিংক এখনো যোগ করা হয়নি।","Demo app: a real download link has not been added."));
-}
+function downloadApp(id) {
+  const a = apps.find(x => x.id == id);
+  if (!a) return;
+
+  if (a.app_link) {
+    window.location.href = a.app_link;
+    return;
+  }
+
+  notify("এই অ্যাপের ডাউনলোড লিংক নেই।");
+  }
 function toggleWish(id){
  wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];
  localStorage.setItem("bdWishlist",JSON.stringify(wishlist));
