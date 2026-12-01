@@ -148,7 +148,47 @@ footer{padding:25px;text-align:center;color:var(--muted);
 
 .ad-banner small {
   color: #9aa8bb;
-}
+} 
+ /* BD STORE MOBILE SIGNUP FIX */
+@media (max-width: 560px) {
+  .modal-bg {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12px 10px;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 18px;
+    border-radius: 20px;
+    margin: auto 0;
+  }
+
+  .modal .field {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .modal .primary,
+  .modal .details {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    min-height: 46px;
+  }
+
+  .toast {
+    bottom: calc(75px + env(safe-area-inset-bottom));
+    max-height: 25vh;
+    overflow-y: auto;
+    font-size: 14px;
+  }
+ }
 </style>
 </head>
 <body>
