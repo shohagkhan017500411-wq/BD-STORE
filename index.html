@@ -693,7 +693,7 @@ async function registerAccount() {
     submitButton.disabled = true;
     submitButton.textContent = "অপেক্ষা করুন...";
   }
-
+}
   try {
     await account.create({
       userId: Appwrite.ID.unique(),
