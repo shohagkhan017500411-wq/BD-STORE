@@ -618,12 +618,15 @@ function showSignup() {
  }
 // CREATE ACCOUNT
 async function registerAccount() {
+  if (isRegistering) return;
+
   const name = document.getElementById("signupName").value.trim();
   const email = document.getElementById("signupEmail").value.trim();
   const phone = document.getElementById("signupPhone")?.value.trim() || "";
   const password = document.getElementById("signupPassword").value;
   const confirmPassword = document.getElementById("confirmPassword")?.value || "";
   const agreeTerms = document.getElementById("agreeTerms")?.checked || false;
+  const submitButton = document.querySelector('#modalContent button[onclick="registerAccount()"]');
 
   if (!name || !email || !password || !confirmPassword) {
     notify("সব প্রয়োজনীয় তথ্য পূরণ করুন");
@@ -643,6 +646,12 @@ async function registerAccount() {
   if (!agreeTerms) {
     notify("Terms & Conditions-এ সম্মতি দিন");
     return;
+  }
+
+  isRegistering = true;
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "অপেক্ষা করুন...";
   }
 
   try {
@@ -669,9 +678,20 @@ async function registerAccount() {
     notify("অ্যাকাউন্ট তৈরি হয়েছে");
 
   } catch (error) {
+    console.error("BD STORE account creation error:", {
+      message: error.message,
+      code: error.code,
+      type: error.type
+    });
     notify("অ্যাকাউন্ট তৈরি হয়নি: " + error.message);
+  } finally {
+    isRegistering = false;
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Create Account";
+    }
   }
-                                     }
+ }              }
 
 // EMAIL LOGIN
 async function loginAccount() {
