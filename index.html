@@ -532,28 +532,49 @@ function showLogin() {
 function showSignup() {
   document.getElementById("modalContent").innerHTML = `
     <h2>BD STORE Create Account</h2>
-    <p>আপনার নাম</p>
+
+    <p>Full Name</p>
     <input class="field" id="signupName"
-      placeholder="Your name">
-    <p>ইমেইল</p>
+      placeholder="আপনার পুরো নাম" required>
+
+    <p>Email Address</p>
     <input class="field" id="signupEmail"
-      type="email" placeholder="Email address">
-    <p>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</p>
+      type="email" placeholder="আপনার ইমেইল" required>
+
+    <p>Phone Number (Optional)</p>
+    <input class="field" id="signupPhone"
+      type="tel" placeholder="আপনার ফোন নম্বর">
+
+    <p>Password</p>
     <input class="field" id="signupPassword"
-      type="password" placeholder="Password">
-    <br><br>
+      type="password" placeholder="কমপক্ষে ৮ অক্ষর" required>
+
+    <p>Confirm Password</p>
+    <input class="field" id="confirmPassword"
+      type="password" placeholder="পাসওয়ার্ড আবার লিখুন" required>
+
+    <p>
+      <label>
+        <input type="checkbox" id="agreeTerms">
+        I agree to Terms & Conditions
+      </label>
+    </p>
+
     <button class="primary" onclick="registerAccount()">
       Create Account
     </button>
+
+    <button class="details" onclick="googleSignup()">
+      Continue with Google
+    </button>
+
     <p>আগে থেকেই অ্যাকাউন্ট আছে?</p>
     <button class="link-btn" onclick="showLogin()">
       Login
     </button>
   `;
-
   document.getElementById("modalBg").classList.add("show");
-}
-
+ }
 // CREATE ACCOUNT
 async function registerAccount() {
   const name = document.getElementById("signupName").value.trim();
