@@ -449,7 +449,7 @@ function details(id){
   <h3>${tr("বিবরণ","About this app")}</h3>
   <p>${escapeHTML(a.desc)}</p>
   <p><small>${tr("এই তালিকাটি ডেমো। প্রকৃত অ্যাপ ফাইল যুক্ত করা হয়নি।","This is a demo listing. No actual app file is attached.")}</small></p>
-  <button class="primary" onclick="downloadApp(${a.id})">${tr("ডাউনলোড","Download")}</button>
+  <button class="primary" onclick='downloadApp(${JSON.stringify(String(a.id))})'>${tr("ডাউনলোড","Download")}</button>
   <button class="details" onclick="toggleWish(${a.id})">${tr("উইশলিস্টে রাখুন","Add to Wishlist")}</button>`;
  openModal();
 }
