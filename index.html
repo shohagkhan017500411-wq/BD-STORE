@@ -420,7 +420,7 @@ function card(a) {
       </div>
 
       <button class="install"
-        onclick="downloadApp(${a.id})">
+        onclick='downloadApp(${JSON.stringify(String(a.id))})'
         ডাউনলোড করুন
       </button>
     </article>
