@@ -440,19 +440,51 @@ function renderApps(){
  document.getElementById("offersGrid").innerHTML=list.slice(0,4).map(card).join("");
 }
 function empty(){return `<div class="empty">${tr("কোনো অ্যাপ পাওয়া যায়নি","No apps found")}</div>`}
-function details(id){
- const a=apps.find(x=>x.id===id);if(!a)return;
- document.getElementById("modalContent").innerHTML=`
-  <div class="app-icon" style="width:75px;height:75px;font-size:40px">${a.icon}</div>
-  <h2>${escapeHTML(a.name)}</h2><p>${escapeHTML(a.dev)}</p>
-  <p>⭐ ${a.rating} · ${a.size} · ${a.cat}</p>
-  <h3>${tr("বিবরণ","About this app")}</h3>
-  <p>${escapeHTML(a.desc)}</p>
-  <p><small>${tr("এই তালিকাটি ডেমো। প্রকৃত অ্যাপ ফাইল যুক্ত করা হয়নি।","This is a demo listing. No actual app file is attached.")}</small></p>
-  <button class="primary" onclick='downloadApp(${JSON.stringify(String(a.id))})'>${tr("ডাউনলোড","Download")}</button>
-  <button class="details" onclick="toggleWish(${a.id})">${tr("উইশলিস্টে রাখুন","Add to Wishlist")}</button>`;
- openModal();
-}
+function details(id) {
+  const a = apps.find(x => String(x.id) === String(id));
+  if (!a) return;
+
+  document.getElementById("modalContent").innerHTML = `
+    <div style="text-align:center;padding:15px 5px">
+
+      <img
+        src="${a.image_url || ''}"
+        alt="${escapeHTML(a.name)}"
+        style="width:100px;height:100px;object-fit:cover;border-radius:20px"
+      >
+
+      <h2>${escapeHTML(a.name)}</h2>
+
+      <div style="
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:12px;
+        margin-top:35px;
+      ">
+        <div style="background:#edf5f1;padding:18px;border-radius:14px">
+          <div style="font-size:22px">📦</div>
+          <strong>${escapeHTML(a.app_size || a.size || "—")}</strong>
+          <div>App Size</div>
+        </div>
+
+        <div style="background:#edf5f1;padding:18px;border-radius:14px">
+          <div style="font-size:22px">📥</div>
+          <strong>${Number(a.download_count || 0).toLocaleString()}</strong>
+          <div>Downloads</div>
+        </div>
+      </div>
+
+      <button class="primary"
+        style="width:100%;margin-top:25px;padding:15px"
+        onclick='downloadApp(${JSON.stringify(String(a.id))})'>
+        ↓ ${tr("ডাউনলোড","Download App")}
+      </button>
+
+    </div>
+  `;
+
+  openModal();
+ }
 function downloadApp(id) {
   const a = apps.find(x => x.id == id);
   if (!a) return;
