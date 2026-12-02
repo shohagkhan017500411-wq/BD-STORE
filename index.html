@@ -405,7 +405,7 @@ function navigate(id,navButton,bottomButton){
 }
 function card(a) {
   return `
-    <article class="app-card">
+    <article class="app-card" onclick='details(${JSON.stringify(String(a.id))})'>
       <div class="app-top">
         <img
           src="${a.image_url || ''}"
@@ -420,8 +420,8 @@ function card(a) {
       </div>
 
       <button class="install"
-        onclick='downloadApp(${JSON.stringify(String(a.id))})'
-        ডাউনলোড করুন
+        onclick='event.stopPropagation();details(${JSON.stringify(String(a.id))})'>
+        ${tr("বিস্তারিত দেখুন","View Details")}
       </button>
     </article>
   `;
